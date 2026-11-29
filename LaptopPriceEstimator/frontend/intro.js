@@ -1,112 +1,31 @@
-/* SELECT HTML ELEMENTS */
-const laptopImage = document.getElementById("laptopImage");
+/* MOBILE NAVIGATION MENU */
 
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
+function setMenuOpen(isOpen) {
+    navLinks.classList.toggle("show", isOpen);
+
+    menuToggle.textContent = isOpen ? "✕" : "☰";
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation menu" : "Open navigation menu"
+    );
+}
+
 if (menuToggle && navLinks) {
 
+    // Open or close the menu with the ☰ button
     menuToggle.addEventListener("click", function () {
-
-        navLinks.classList.toggle("show");
-
-        const isOpen = navLinks.classList.contains("show");
-
-        menuToggle.textContent = isOpen ? "✕" : "☰";
-
-        menuToggle.setAttribute("aria-expanded", isOpen);
-
-        menuToggle.setAttribute(
-            "aria-label",
-            isOpen ? "Close navigation menu" : "Open navigation menu"
-        );
-
+        setMenuOpen(!navLinks.classList.contains("show"));
     });
 
-    const navigationItems = navLinks.querySelectorAll("a");
-
-    navigationItems.forEach(function (link) {
-
+    // Close the menu after a link is tapped
+    navLinks.querySelectorAll("a").forEach(function (link) {
         link.addEventListener("click", function () {
-
-            navLinks.classList.remove("show");
-
-            menuToggle.textContent = "☰";
-            menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.setAttribute("aria-label", "Open navigation menu");
-
+            setMenuOpen(false);
         });
-
     });
 
 }
-
-
-/* CLOSE MENU AFTER CLICKING A LINK */
-
-const navigationItems = document.querySelectorAll(".nav-link");
-
-navigationItems.forEach(function (link) {
-
-    link.addEventListener("click", function () {
-
-        navLinks.classList.remove("show");
-
-        menuToggle.textContent = "☰";
-
-        menuToggle.setAttribute("aria-expanded", "false");
-
-        menuToggle.setAttribute(
-            "aria-label",
-            "Open navigation menu"
-        );
-
-    });
-
-});
-
-
-/* HANDLE MISSING LAPTOP IMAGE */
-
-if (laptopImage) {
-
-    laptopImage.addEventListener("error", function () {
-
-        laptopImage.style.display = "none";
-
-        const fallback = document.createElement("div");
-
-        fallback.className = "laptop-fallback";
-        fallback.textContent = "💻";
-
-        laptopImage.parentElement.appendChild(fallback);
-
-    });
-
-}
-
-
-/* NAVIGATION FEEDBACK */
-
-const homeLink = document.querySelector(
-    '.nav-link[href="#home"]'
-);
-
-if (homeLink) {
-
-    homeLink.addEventListener("click", function () {
-
-        navigationItems.forEach(function (link) {
-            link.classList.remove("active");
-        });
-
-        homeLink.classList.add("active");
-
-    });
-
-}
-
-
-/*  CONSOLE MESSAGE*/
-
-console.log("Laptop Price Estimator Home Page loaded successfully!");
