@@ -10,24 +10,31 @@
 <body>
     
     <!--NAVIGATON BAR-->
-    <header class="header">
-        <nav class="navbar">
+    
+<header class="header">
+    <nav class="navbar">
 
-            <a href="intro.html" class="logo">
-                <img src="ImagesForWebsite\Icons\laptop-minimal.svg" alt="Laptop Price Estimator">
-                <span>LaptopPrice<span class="blue-text">Estimator</span></span>
-            </a>
+        <a href="intro.html" class="logo">
+            <img src="ImagesForWebsite/Icons/laptop-minimal.svg" alt="" class="logo-icon">
+            <span>LaptopPrice<span class="blue-text">Estimator</span></span>
+        </a>
 
-            <button class="menu-toggle" id="menuToogle" aria-label="Open Menu">☰
-            </button>
+        <button class="menu-toggle" id="menuToggle"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="navLinks">
+            ☰
+        </button>
 
-            <ul class="nav-links" id="navLinks">
-                <li><a href="intro.html" class="active">Home</a></li>
-                <li><a href="form.html">Estimate</a></li>
-                <li><a href="about.html">About</a></li>
-            </ul>
-        </nav>
-    </header>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="intro.html" class="nav-link active">Home</a></li>
+            <li><a href="form.html" class="nav-link">Estimate</a></li>
+            <li><a href="#features" class="nav-link">About</a></li>
+        </ul>
+
+    </nav>
+</header>
+
 
 
     <!--Main-->

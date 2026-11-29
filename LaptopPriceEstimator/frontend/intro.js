@@ -1,13 +1,8 @@
 /* SELECT HTML ELEMENTS */
-
-const menuToggle = document.getElementById("menuToggle");
-
-const navLinks = document.getElementById("navLinks");
-
 const laptopImage = document.getElementById("laptopImage");
 
-
-/*  MOBILE NAVIGATION*/
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
 
 if (menuToggle && navLinks) {
 
@@ -25,6 +20,22 @@ if (menuToggle && navLinks) {
             "aria-label",
             isOpen ? "Close navigation menu" : "Open navigation menu"
         );
+
+    });
+
+    const navigationItems = navLinks.querySelectorAll("a");
+
+    navigationItems.forEach(function (link) {
+
+        link.addEventListener("click", function () {
+
+            navLinks.classList.remove("show");
+
+            menuToggle.textContent = "☰";
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open navigation menu");
+
+        });
 
     });
 

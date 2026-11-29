@@ -1,84 +1,97 @@
-// Put the model's address here when your ML teammate has it ready,
-// e.g. "http://localhost:5000/predict". Leave it empty for now.
+
+/*
+  Add your backend prediction endpoint here
+  Example: http://localhost:5000/predict
+*/
 const API_URL = "";
 
 const form = document.getElementById("form");
-const processor = document.getElementById("processor");
-const generation = document.getElementById("generation");
 const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
 
-// Generation options depend on the processor you choose
-const generations = {
-  intel: ["6th Gen", "7th Gen", "8th Gen", "9th Gen", "10th Gen", "11th Gen", "12th Gen", "13th Gen", "14th Gen"],
-  amd: ["3000 Series", "4000 Series", "5000 Series", "6000 Series", "7000 Series", "8000 Series"],
-  apple: ["M1", "M2", "M3", "M4"],
-};
-
-processor.addEventListener("change", function () {
-  let list = [];
-  if (processor.value.includes("Intel")) list = generations.intel;
-  if (processor.value.includes("AMD")) list = generations.amd;
-  if (processor.value.includes("Apple")) list = generations.apple;
-
-  generation.innerHTML = '<option value="">Select Generation</option>';
-  list.forEach(function (g) {
-    generation.innerHTML += "<option>" + g + "</option>";
-  });
-  generation.disabled = list.length === 0;
-});
-
-// Sends the specs to the model and returns its answer
+// Send laptop specifications to the backend
 async function sendToModel(data) {
-  if (API_URL === "") {
-    console.log("Specs ready for the model:", data);
-    return null; // model not connected yet
+  if (!API_URL) {
+    console.log("Data ready for the model:", data);
+    return null;
   }
+
   const response = await fetch(API_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
   });
-  return await response.json(); // e.g. { price: 450000 }
+
+  if (!response.ok) {
+    throw new Error("Server returned an error.");
+  }
+
+  return await response.json();
 }
 
+// FORM SUBMISSION
 form.addEventListener("submit", async function (event) {
-  event.preventDefault(); // stops the page from reloading
+  event.preventDefault();
+
   message.className = "message";
+  message.textContent = "";
 
-  // 1. Check that every dropdown has been chosen
-  let allFilled = true;
-  form.querySelectorAll("select").forEach(function (select) {
-    if (select.value === "") {
-      select.classList.add("error");
-      allFilled = false;
-    } else {
-      select.classList.remove("error");
-    }
-  });
+  // Collect form data
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData.entries());
 
-  if (!allFilled) {
-    message.textContent = "Please fill in all the fields.";
+  // Convert numeric fields into numbers
+  data.ram = Number(data.ram);
+  data.storage_gb = Number(data.storage_gb);
+  data.screen_in = Number(data.screen_in);
+  data.year = Number(data.year);
+
+  // Check numeric values
+  if (
+    data.ram <= 0 ||
+    data.storage_gb <= 0 ||
+    data.screen_in <= 0 ||
+    !Number.isInteger(data.year)
+  ) {
+    message.textContent = "Please enter valid laptop specifications.";
     message.className = "message bad";
     return;
   }
 
-  // 2. Collect everything into one object
-  const data = Object.fromEntries(new FormData(form));
-  data.ram_gb = Number(data.ram_gb);
-  data.storage_gb = Number(data.storage_gb);
-  data.age_years = Number(data.age_years);
+  // Show loading message
+  submitBtn.disabled = true;
+  message.textContent = "Getting your price estimate...";
 
-  // 3. Send it to the model
-  message.textContent = "Getting estimate...";
   try {
     const result = await sendToModel(data);
+
     if (result === null) {
-      message.textContent = "Model not connected yet. This is what will be sent:\n" + JSON.stringify(data, null, 2);
-    } else {
-      message.textContent = "Estimated price: " + result.price;
+      message.textContent =
+        "The backend is not connected yet.\n\n" +
+        "Data ready to be sent:\n" +
+        JSON.stringify(data, null, 2);
+
+      return;
     }
+
+    if (result.price === undefined) {
+      throw new Error("The server did not return a price.");
+    }
+
+    message.textContent = "Estimated price: " + result.price;
+    message.className = "message good";
+
   } catch (error) {
-    message.textContent = "Could not get an estimate. Please try again.";
+    console.error("Prediction error:", error);
+
+    message.textContent =
+      "Could not get an estimate. Please check the server connection and try again.";
+
     message.className = "message bad";
+
+  } finally {
+    submitBtn.disabled = false;
   }
 });
