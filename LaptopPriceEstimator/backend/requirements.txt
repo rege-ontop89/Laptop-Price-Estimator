@@ -1,4 +1,4 @@
-fastapi
+fastapi>=0.165  # app.frontend() needs 0.165 or newer
 uvicorn[standard]
 joblib
 pandas

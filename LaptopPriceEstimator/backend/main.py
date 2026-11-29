@@ -19,6 +19,7 @@ try:
     FastAPI = fastapi.FastAPI
     HTTPException = fastapi.HTTPException
     CORSMiddleware = importlib.import_module("fastapi.middleware.cors").CORSMiddleware
+    RedirectResponse = importlib.import_module("fastapi.responses").RedirectResponse
 except ModuleNotFoundError as exc:
     raise RuntimeError("FastAPI is required; install it with 'pip install fastapi'") from exc
 
@@ -45,7 +46,9 @@ CATEGORICAL = ["brand", "cpu", "storage_type", "gpu", "condition"]
 
 app = FastAPI(title="Laptop Price Prediction API")
 
-# Allow the frontend to call the API (restrict origins in production)
+# The deployed site calls the API from the same address, so CORS only matters
+# when a page is opened as a local file or from another dev server. The API
+# holds no private data, so any origin may call it.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -73,12 +76,17 @@ class LaptopSpecs(BaseModel):
     condition: str = Field(..., pattern="^(?i:excellent|good|fair)$")
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/intro.html")
+
+
+@app.get("/api/health")
 def health():
     return {"status": "ok", "message": "Laptop price API is running"}
 
 
-@app.post("/predict")
+@app.post("/api/predict")
 def predict(specs: LaptopSpecs):
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
@@ -94,3 +102,9 @@ def predict(specs: LaptopSpecs):
         raise HTTPException(status_code=500, detail=f"Prediction error: {exc}")
 
     return {"price": round(price, 2), "currency": "NGN"}
+
+
+# Serve the website. API routes above are matched first. The path is relative
+# to the LaptopPriceEstimator folder, which is where the server must be started
+# (and where Vercel runs it). On Vercel these files are served from the CDN.
+app.frontend("/", directory="frontend")

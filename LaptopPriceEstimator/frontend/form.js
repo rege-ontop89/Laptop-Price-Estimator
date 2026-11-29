@@ -1,9 +1,14 @@
 
 /*
-  Backend prediction endpoint. Start the backend first (see backend/README.md).
-  Set this to "" to preview the data without a backend.
+  Backend prediction endpoint. The site and the API are served from the same
+  address, so a relative path works both on Vercel and on a local server.
+  If this page is opened straight from a file, fall back to the local backend
+  (see backend/README.md). Set this to "" to preview the data without a backend.
 */
-const API_URL = "http://127.0.0.1:8000/predict";
+const API_URL =
+  location.protocol === "file:"
+    ? "http://127.0.0.1:8000/api/predict"
+    : "/api/predict";
 
 const form = document.getElementById("form");
 const message = document.getElementById("message");

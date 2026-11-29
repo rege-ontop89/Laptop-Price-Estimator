@@ -1,0 +1,21 @@
+# Used by Vercel to install the backend and find the app.
+# For local development, backend/requirements.txt adds uvicorn and the test tools.
+[project]
+name = "laptop-price-estimator"
+version = "0.1.0"
+# scikit-learn 1.6.1 (the version model.pkl was saved with) has no Python 3.14 build
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.165",
+    "joblib",
+    "pandas",
+    "pydantic>=2",
+    "scikit-learn==1.6.1",
+]
+
+[tool.vercel]
+entrypoint = "backend.main:app"
+
+# Serve the website files from Vercel's CDN even though the app uses CORS middleware
+[tool.vercel.fastapi.static]
+cdn = true

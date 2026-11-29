@@ -1,23 +1,23 @@
 # Laptop Price Prediction API
 
-A FastAPI backend that serves a trained machine-learning model (`model.pkl`) and returns a predicted laptop price in NGN.
+A FastAPI backend that serves a trained machine-learning model (`model.pkl`) and returns a predicted laptop price in NGN. It also serves the website in `../frontend`, so one server runs the whole app, locally and on Vercel.
 
 ## Setup
 
-Run these from the `LaptopPriceEstimator/backend` folder:
+Run these from the `LaptopPriceEstimator` folder (the one that holds `backend/`, `frontend/` and `machineLearning/`), not from inside `backend/`:
 
 ```bash
-pip install -r requirements.txt
-python -m uvicorn main:app --reload
+pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app --reload
 ```
 
-The API runs at `http://127.0.0.1:8000`. Interactive docs are at `http://127.0.0.1:8000/docs`.
+Open `http://127.0.0.1:8000` for the website. Interactive API docs are at `http://127.0.0.1:8000/docs`.
 
 The API loads the trained model from `../machineLearning/model.pkl`. If it is missing, the server still starts, but `/predict` returns `503 Model not loaded`.
 
 ## Endpoints
 
-### `GET /`
+### `GET /api/health`
 
 Health check. Confirms the API is running.
 
@@ -25,7 +25,7 @@ Health check. Confirms the API is running.
 { "status": "ok", "message": "Laptop price API is running" }
 ```
 
-### `POST /predict`
+### `POST /api/predict`
 
 Takes laptop specifications as JSON and returns a predicted price.
 
@@ -78,12 +78,20 @@ An unknown `brand` or `cpu` is accepted but ignored by the model, which makes th
 
 `FEATURE_ORDER` and the `LaptopSpecs` class in `main.py` **must match the columns the model was trained on** in `machine_learning_group_1.ipynb`. If the model is retrained with different columns, update both, or `/predict` will return a 500 error.
 
-`model.pkl` was saved with scikit-learn 1.6.1, so `requirements.txt` pins that version. A `.pkl` file can fail to load or give wrong results under a different version. If the model is retrained with a newer scikit-learn, update the pin.
+`model.pkl` was saved with scikit-learn 1.6.1, so `requirements.txt` and `../pyproject.toml` pin that version. A `.pkl` file can fail to load or give wrong results under a different version. If the model is retrained with a newer scikit-learn, update both pins.
 
 ## Testing
 
+From the `LaptopPriceEstimator` folder:
+
 ```bash
-pytest
+pytest backend
 ```
 
-Test the `GET /` and `POST /predict` endpoints before connecting the frontend. CORS is currently open to all origins (`allow_origins=["*"]`); restrict it to the frontend's URL before deploying.
+The tests cover the health check, predictions against the real model, input validation, and that the website pages are served.
+
+CORS is open to all origins (`allow_origins=["*"]`) on purpose. The deployed site calls the API from the same address, so CORS only matters when a page is opened as a local file or from another dev server, and the API holds no private data.
+
+## Deployment (Vercel)
+
+`../pyproject.toml` tells Vercel to run `backend.main:app` and to serve `frontend/` from its CDN. In the Vercel project settings, the **Root Directory** must be `LaptopPriceEstimator`. Every push to `main` redeploys.
