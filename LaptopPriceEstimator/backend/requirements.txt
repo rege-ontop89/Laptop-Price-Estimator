@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+joblib
+pandas
+scikit-learn==1.6.1  # must match the version model.pkl was saved with
+pydantic>=2
+pytest
+httpx

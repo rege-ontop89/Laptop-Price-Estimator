@@ -1,9 +1,9 @@
 
 /*
-  Add your backend prediction endpoint here
-  Example: http://localhost:5000/predict
+  Backend prediction endpoint. Start the backend first (see backend/README.md).
+  Set this to "" to preview the data without a backend.
 */
-const API_URL = "";
+const API_URL = "http://127.0.0.1:8000/predict";
 
 const form = document.getElementById("form");
 const message = document.getElementById("message");
