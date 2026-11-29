@@ -66,22 +66,31 @@
             <div class="col">
 
               <label for="brand">Brand</label>
-              <input
-                type="text"
-                id="brand"
-                name="brand"
-                placeholder="e.g. HP"
-                required
-              />
+              <select id="brand" name="brand" required>
+                <option value="">Select Brand</option>
+                <option value="acer">Acer</option>
+                <option value="apple">Apple</option>
+                <option value="asus">Asus</option>
+                <option value="dell">Dell</option>
+                <option value="hp">HP</option>
+                <option value="lenovo">Lenovo</option>
+                <option value="microsoft">Microsoft</option>
+                <option value="toshiba">Toshiba</option>
+              </select>
 
               <label for="cpu">Processor</label>
-              <input
-                type="text"
-                id="cpu"
-                name="cpu"
-                placeholder="Enter processor category"
-                required
-              />
+              <select id="cpu" name="cpu" required>
+                <option value="">Select Processor</option>
+                <option value="i3">Intel Core i3</option>
+                <option value="i5">Intel Core i5</option>
+                <option value="i7">Intel Core i7</option>
+                <option value="i9">Intel Core i9</option>
+                <option value="ryzen3">AMD Ryzen 3</option>
+                <option value="ryzen5">AMD Ryzen 5</option>
+                <option value="ryzen7">AMD Ryzen 7</option>
+                <option value="m1">Apple M1</option>
+                <option value="m2">Apple M2</option>
+              </select>
 
               <label for="ram">RAM (GB)</label>
               <input
@@ -106,13 +115,11 @@
               />
 
               <label for="storage_type">Storage Type</label>
-              <input
-                type="text"
-                id="storage_type"
-                name="storage_type"
-                placeholder="e.g. SSD"
-                required
-              />
+              <select id="storage_type" name="storage_type" required>
+                <option value="">Select Storage Type</option>
+                <option value="ssd">SSD</option>
+                <option value="hdd">HDD</option>
+              </select>
 
             </div>
 
@@ -120,13 +127,11 @@
             <div class="col">
 
               <label for="gpu">Graphics Card (GPU)</label>
-              <input
-                type="text"
-                id="gpu"
-                name="gpu"
-                placeholder="Enter GPU category"
-                required
-              />
+              <select id="gpu" name="gpu" required>
+                <option value="">Select GPU Type</option>
+                <option value="integrated">Integrated</option>
+                <option value="dedicated">Dedicated</option>
+              </select>
 
               <label for="screen_in">Screen Size (inches)</label>
               <input
@@ -152,13 +157,12 @@
               />
 
               <label for="condition">Condition</label>
-              <input
-                type="text"
-                id="condition"
-                name="condition"
-                placeholder="e.g. Good"
-                required
-              />
+              <select id="condition" name="condition" required>
+                <option value="">Select Condition</option>
+                <option value="excellent">Excellent</option>
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+              </select>
 
             </div>
 

@@ -80,8 +80,17 @@ form.addEventListener("submit", async function (event) {
       throw new Error("The server did not return a price.");
     }
 
-    message.textContent = "Estimated price: " + result.price;
-    message.className = "message good";
+    // Save the result with readable labels for the dropdowns, then show the result page
+    const labels = {};
+    form.querySelectorAll("select").forEach(function (select) {
+      labels[select.name] = select.options[select.selectedIndex].text;
+    });
+
+    sessionStorage.setItem(
+      "lpe_result",
+      JSON.stringify({ price: result.price, data: data, labels: labels })
+    );
+    window.location.href = "result.html";
 
   } catch (error) {
     console.error("Prediction error:", error);

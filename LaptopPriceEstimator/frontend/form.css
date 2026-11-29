@@ -143,7 +143,8 @@ label {
 }
 
 /* INPUT FIELDS */
-input {
+input,
+select {
   width: 100%;
   height: 38px;
   padding: 0 10px;
@@ -155,7 +156,8 @@ input {
   border-radius: 8px;
 }
 
-input:focus {
+input:focus,
+select:focus {
   outline: 2px solid #93b4f8;
   border-color: #2563eb;
 }
@@ -164,7 +166,8 @@ input::placeholder {
   color: #94a3b8;
 }
 
-input.error {
+input.error,
+select.error {
   border-color: #dc2626;
 }
 

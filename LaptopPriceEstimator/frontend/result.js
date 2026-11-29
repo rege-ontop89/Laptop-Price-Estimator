@@ -39,7 +39,7 @@ function renderResult() {
         <p>Enter your laptop specifications to get a price.</p>
 
         <div class="actions">
-          <a class="btn primary" href="../form.html">
+          <a class="btn primary" href="form.html">
             Estimate a Laptop
           </a>
         </div>
@@ -50,12 +50,15 @@ function renderResult() {
 
   const { price, data: d } = stored;
 
+  // Prefer the dropdown text (e.g. "Intel Core i5") over the model value ("i5")
+  const label = key => (stored.labels && stored.labels[key]) || d[key];
+
   // Display the nine ML features
   box.innerHTML = `
     <section class="price-box" aria-labelledby="priceTitle">
 
       <div class="tick">
-        <img src="../ImagesForWebsite/Icons/circle-check.svg" alt="">
+        <img src="ImagesForWebsite/Icons/circle-check.svg" alt="">
       </div>
 
       <h1 id="priceTitle">Estimated Price</h1>
@@ -72,7 +75,7 @@ function renderResult() {
 
       <div class="pic">
         <img
-          src="../ImagesForWebsite/laptop-cropped.png"
+          src="ImagesForWebsite/laptop-cropped.png"
           alt="Laptop"
         >
       </div>
@@ -84,12 +87,12 @@ function renderResult() {
         <dl>
           <div>
             <dt>Brand</dt>
-            <dd>${esc(d.brand)}</dd>
+            <dd>${esc(label("brand"))}</dd>
           </div>
 
           <div>
             <dt>Processor</dt>
-            <dd>${esc(d.cpu)}</dd>
+            <dd>${esc(label("cpu"))}</dd>
           </div>
 
           <div>
@@ -104,12 +107,12 @@ function renderResult() {
 
           <div>
             <dt>Storage Type</dt>
-            <dd>${esc(d.storage_type)}</dd>
+            <dd>${esc(label("storage_type"))}</dd>
           </div>
 
           <div>
             <dt>GPU</dt>
-            <dd>${esc(d.gpu)}</dd>
+            <dd>${esc(label("gpu"))}</dd>
           </div>
 
           <div>
@@ -124,7 +127,7 @@ function renderResult() {
 
           <div>
             <dt>Condition</dt>
-            <dd>${esc(d.condition)}</dd>
+            <dd>${esc(label("condition"))}</dd>
           </div>
 
         </dl>
@@ -133,13 +136,13 @@ function renderResult() {
 
     <div class="actions">
 
-      <a class="btn primary" href="../form.html">
-        <img src="../ImagesForWebsite/Icons/refresh-cw.svg" alt="">
+      <a class="btn primary" href="form.html">
+        <img src="ImagesForWebsite/Icons/refresh-cw.svg" alt="">
         Estimate Another Laptop
       </a>
 
-      <a class="btn outline" href="../intro.html">
-        <img src="../ImagesForWebsite/Icons/house.svg" alt="">
+      <a class="btn outline" href="intro.html">
+        <img src="ImagesForWebsite/Icons/house.svg" alt="">
         Back to Home
       </a>
 
