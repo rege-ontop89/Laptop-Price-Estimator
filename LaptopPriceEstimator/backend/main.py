@@ -24,19 +24,24 @@ except ModuleNotFoundError as exc:
 
 logger = logging.getLogger("laptop-api")
 
-MODEL_PATH = Path(__file__).parent / "model.pkl"
+# The trained model lives in the machineLearning folder next to this one
+MODEL_PATH = Path(__file__).parent.parent / "machineLearning" / "model.pkl"
 
-# TODO: confirm with the ML developer. Column names and order MUST match training.
+# Column names the model was trained on (see machine_learning_group_1.ipynb)
 FEATURE_ORDER = [
     "brand",
-    "processor",
-    "ram_gb",
+    "cpu",
+    "ram",
     "storage_gb",
     "storage_type",
-    "screen_size",
     "gpu",
-    "weight_kg",
+    "screen_in",
+    "year",
+    "condition",
 ]
+
+# Text columns the notebook lowercases before training
+CATEGORICAL = ["brand", "cpu", "storage_type", "gpu", "condition"]
 
 app = FastAPI(title="Laptop Price Prediction API")
 
@@ -58,13 +63,14 @@ except Exception as exc:  # model missing/corrupt shouldn't crash import
 
 class LaptopSpecs(BaseModel):
     brand: str = Field(..., min_length=1)
-    processor: str = Field(..., min_length=1)
-    ram_gb: int = Field(..., gt=0, le=256)
+    cpu: str = Field(..., min_length=1)
+    ram: int = Field(..., gt=0, le=256)
     storage_gb: int = Field(..., gt=0, le=8192)
-    storage_type: str = Field(..., pattern="^(?i:ssd|hdd|hybrid)$")
-    screen_size: float = Field(..., gt=5, le=25)
-    gpu: str = Field(default="integrated")
-    weight_kg: float = Field(..., gt=0, le=10)
+    storage_type: str = Field(..., pattern="^(?i:ssd|hdd)$")
+    gpu: str = Field(..., pattern="^(?i:integrated|dedicated)$")
+    screen_in: float = Field(..., gt=5, le=25)
+    year: int = Field(..., ge=2000, le=2100)
+    condition: str = Field(..., pattern="^(?i:excellent|good|fair)$")
 
 
 @app.get("/")
@@ -79,10 +85,12 @@ def predict(specs: LaptopSpecs):
 
     try:
         data = specs.model_dump()
+        for c in CATEGORICAL:
+            data[c] = data[c].strip().lower()
         df = pd.DataFrame([[data[c] for c in FEATURE_ORDER]], columns=FEATURE_ORDER)
         price = float(model.predict(df)[0])
     except Exception as exc:
         logger.exception("Prediction failed")
         raise HTTPException(status_code=500, detail=f"Prediction error: {exc}")
 
-    return {"predicted_price": round(price, 2), "currency": "NGN"}
+    return {"price": round(price, 2), "currency": "NGN"}
